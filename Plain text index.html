@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>GOLF CHIP</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+  <div class="app">
+
+    <header>
+      <h1>⛳ GOLF CHIP</h1>
+      <p>チップ清算アプリ</p>
+    </header>
+
+    <!-- 設定 -->
+    <section id="setupScreen" class="screen">
+
+      <h2>ゲーム設定</h2>
+
+      <div class="card">
+
+        <label>
+          レート（円）
+          <input type="number" id="rate" value="100" min="1">
+        </label>
+
+        <label>
+          GOOD倍率
+          <input type="number" id="goodMultiplier" value="5" min="0">
+        </label>
+
+        <label>
+          BAD倍率
+          <input type="number" id="badMultiplier" value="3" min="0">
+        </label>
+
+      </div>
+
+      <h2>参加者</h2>
+
+      <div id="players"></div>
+
+      <button class="secondary" onclick="addPlayer()">
+        ＋ 参加者を追加
+      </button>
+
+      <button class="primary" onclick="goToChips()">
+        次へ
+      </button>
+
+    </section>
+
+
+    <!-- チップ入力 -->
+    <section id="chipScreen" class="screen hidden">
+
+      <h2>チップ入力</h2>
+
+      <div class="card">
+
+        <div class="chipHeader">
+          <span>参加者</span>
+          <span>GOOD</span>
+          <span>BAD</span>
+        </div>
+
+        <div id="chipInputs"></div>
+
+      </div>
+
+      <button class="secondary" onclick="backToSetup()">
+        ← 戻る
+      </button>
+
+      <button class="primary" onclick="calculate()">
+        清算する
+      </button>
+
+    </section>
+
+
+    <!-- 結果 -->
+    <section id="resultScreen" class="screen hidden">
+
+      <h2>💰 清算結果</h2>
+
+      <div class="card">
+
+        <div id="results"></div>
+
+      </div>
+
+      <h2>💸 支払い</h2>
+
+      <div class="card">
+
+        <div id="payments"></div>
+
+      </div>
+
+      <button class="secondary" onclick="backToChips()">
+        ← 入力に戻る
+      </button>
+
+      <button class="primary" onclick="newGame()">
+        新しい清算
+      </button>
+
+    </section>
+
+  </div>
+
+  <script src="script.js"></script>
+
+</body>
+</html>
