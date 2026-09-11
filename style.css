@@ -1,0 +1,162 @@
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: #f4f5f7;
+  font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
+  color: #222;
+}
+
+.app {
+  max-width: 600px;
+  margin: 0 auto;
+  padding: 20px;
+}
+
+header {
+  text-align: center;
+  margin-bottom: 25px;
+}
+
+header h1 {
+  margin: 0;
+  font-size: 30px;
+}
+
+header p {
+  margin-top: 6px;
+  color: #777;
+}
+
+h2 {
+  margin-top: 25px;
+  font-size: 20px;
+}
+
+.card {
+  background: white;
+  border-radius: 14px;
+  padding: 18px;
+  margin-bottom: 15px;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+}
+
+label {
+  display: block;
+  margin-bottom: 18px;
+  font-weight: bold;
+}
+
+input {
+  width: 100%;
+  margin-top: 7px;
+  padding: 13px;
+  border: 1px solid #ddd;
+  border-radius: 9px;
+  font-size: 18px;
+}
+
+.player {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.player input {
+  margin: 0;
+}
+
+.remove {
+  width: 45px;
+  border: none;
+  border-radius: 9px;
+  background: #eee;
+  font-size: 18px;
+}
+
+button {
+  width: 100%;
+  border: none;
+  border-radius: 11px;
+  padding: 15px;
+  margin-top: 10px;
+  font-size: 17px;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+.primary {
+  background: #222;
+  color: white;
+}
+
+.secondary {
+  background: white;
+  border: 1px solid #ddd;
+  color: #333;
+}
+
+.hidden {
+  display: none;
+}
+
+.chipHeader,
+.chipRow {
+  display: grid;
+  grid-template-columns: 1fr 80px 80px;
+  gap: 10px;
+  align-items: center;
+}
+
+.chipHeader {
+  font-weight: bold;
+  margin-bottom: 12px;
+  text-align: center;
+}
+
+.chipHeader span:first-child {
+  text-align: left;
+}
+
+.chipRow {
+  margin-bottom: 10px;
+}
+
+.chipRow input {
+  margin: 0;
+  text-align: center;
+}
+
+.resultRow {
+  display: flex;
+  justify-content: space-between;
+  padding: 13px 0;
+  border-bottom: 1px solid #eee;
+  font-size: 18px;
+}
+
+.resultRow:last-child {
+  border-bottom: none;
+}
+
+.plus {
+  font-weight: bold;
+}
+
+.minus {
+  font-weight: bold;
+}
+
+.payment {
+  padding: 12px 0;
+  border-bottom: 1px solid #eee;
+  font-size: 17px;
+}
+
+.empty {
+  color: #777;
+  text-align: center;
+  padding: 10px;
+}
