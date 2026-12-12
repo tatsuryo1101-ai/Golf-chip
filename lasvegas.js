@@ -314,11 +314,21 @@ function lvCompute(holes, firstTeams) {
   return { details, totals };
 }
 
+function lvResetHolesScores(holes) {
+  return (Array.isArray(holes) ? holes : []).map((hole) => {
+    const next = Object.assign({}, hole);
+    next.scores = [null, null, null, null];
+    delete next.orderOverride;
+    delete next.teamsOverride;
+    return next;
+  });
+}
+
 if (typeof module !== "undefined" && module.exports) {
   module.exports = {
     lvDefaultSettings, lvValidateSettings, lvCompute, lvCarryMultiplierFor,
     lvCombineMultipliers, lvBuildPayments, lvParseDesignatedHoles,
-    lvSwapInOrderAndTeams, lvIsValidTeams, lvIsPermutationOfFour
+    lvSwapInOrderAndTeams, lvIsValidTeams, lvIsPermutationOfFour, lvResetHolesScores
   };
 }
 
@@ -997,15 +1007,57 @@ const list = lvLoadPresets().filter((p) => p.id!== preset.id);
 lvSavePresets(list);
 lvRenderPresets();
 }
-function lvResetRound() {
+function lvOpenResetDialog() {
+const dialog = document.getElementById("lvResetDialog");
+if (!dialog) return;
+if (typeof dialog.showModal === "function") {
+if (!dialog.open) dialog.showModal();
+} else {
+dialog.setAttribute("open", "");
+}
+}
+function lvCloseResetDialog() {
+const dialog = document.getElementById("lvResetDialog");
+if (!dialog) return;
+if (typeof dialog.close === "function" && dialog.open) dialog.close();
+else dialog.removeAttribute("open");
+}
+function lvAfterReset() {
 lvSwapSelection = null;
-lvHoles = [];
-lvEnsureHoles();
 lvCurrentHole = 0;
 lvViewHole = 0;
 lvSelectedScorePlayer = 0;
 lvSaveState();
 lvRenderAll();
+if (typeof renderFinalSummary === "function") renderFinalSummary();
+// 1ホール目の組分け選択から始められるよう設定を開いて表示する
+const fold = document.querySelector("#lvMode details.foldCard");
+if (fold) fold.open = true;
+const firstPartner = document.getElementById("lvFirstPartner");
+if (firstPartner && typeof firstPartner.scrollIntoView === "function") {
+firstPartner.scrollIntoView({ behavior: "smooth", block: "center" });
+}
+}
+function lvResetScoresOnly() {
+lvCloseResetDialog();
+lvEnsureHoles();
+lvHoles = lvResetHolesScores(lvHoles);
+lvAfterReset();
+}
+function lvResetLasVegasAll() {
+lvCloseResetDialog();
+lvSettings = lvDefaultSettings();
+lvFirstPartner = 3;
+lvHoles = [];
+lvEnsureHoles();
+lvAfterReset();
+const presetSelect = document.getElementById("lvPresetSelect");
+if (presetSelect && Array.from(presetSelect.options).some((o) => o.value === "initial")) {
+presetSelect.value = "initial";
+}
+}
+function lvResetRound() {
+lvOpenResetDialog();
 }
 async function lvCopyResult() {
 const status = document.getElementById("lvCopyStatus");
