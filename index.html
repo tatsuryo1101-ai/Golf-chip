@@ -13,8 +13,37 @@
 
     <header>
       <h1>⛳ GOLF CHIP</h1>
-      <p>チップ清算アプリ</p>
+      <p>チップ清算・ラスベガス清算アプリ</p>
     </header>
+
+    <div class="modeTabs" role="tablist" aria-label="モード切替">
+      <button type="button" id="tabPlayers" class="modeTab activeTab" onclick="switchMode('players')">参加者</button>
+      <button type="button" id="tabChip" class="modeTab" onclick="switchMode('chip')">チップ清算</button>
+      <button type="button" id="tabLasVegas" class="modeTab" onclick="switchMode('lasvegas')">ラスベガス</button>
+      <button type="button" id="tabFinal" class="modeTab" onclick="switchMode('final')">最終支払い</button>
+    </div>
+
+    <div id="playersMode">
+      <h2>参加者登録</h2>
+      <p class="lvNote">参加者の登録・名前変更・追加・削除・並び替えはここで行います。変更はチップ清算・ラスベガス・最終支払いのすべてに反映され、この端末に保存されます。</p>
+
+      <div id="players"></div>
+
+      <p id="playersError" class="error" role="alert" aria-live="polite"></p>
+
+      <button type="button" class="secondary" onclick="addPlayer()">
+        ＋ 参加者を追加
+      </button>
+
+      <button type="button" class="primary" onclick="switchMode('chip')">
+        チップ清算へ
+      </button>
+      <button type="button" class="secondary" onclick="switchMode('lasvegas')">
+        ラスベガスへ
+      </button>
+    </div><!-- /playersMode -->
+
+    <div id="chipMode" class="hidden">
 
     <!-- 設定 -->
     <section id="setupScreen" class="screen">
@@ -23,32 +52,44 @@
 
       <div class="card">
 
-        <label>
-          レート（円）
-          <input type="number" id="rate" value="100" min="1">
-        </label>
+        <div class="settingField">
+          <label for="rate">レート（円）</label>
+          <div class="stepperControls settingStepper">
+            <button type="button" class="stepButton" aria-label="レートを10円減らす" onclick="changeSetting('rate', -10, 10)">−</button>
+            <input type="number" id="rate" class="selectOnFocus" value="100" min="10" step="10" inputmode="numeric">
+            <button type="button" class="stepButton" aria-label="レートを10円増やす" onclick="changeSetting('rate', 10, 10)">＋</button>
+          </div>
+        </div>
 
-        <label>
-          GOOD倍率
-          <input type="number" id="goodMultiplier" value="5" min="0">
-        </label>
+        <div class="settingField">
+          <label for="goodMultiplier">GOOD倍率</label>
+          <div class="stepperControls settingStepper">
+            <button type="button" class="stepButton" aria-label="GOOD倍率を1減らす" onclick="changeSetting('goodMultiplier', -1, 0)">−</button>
+            <input type="number" id="goodMultiplier" class="selectOnFocus" value="5" min="0" step="1" inputmode="numeric">
+            <button type="button" class="stepButton" aria-label="GOOD倍率を1増やす" onclick="changeSetting('goodMultiplier', 1, 0)">＋</button>
+          </div>
+        </div>
 
-        <label>
-          BAD倍率
-          <input type="number" id="badMultiplier" value="3" min="0">
-        </label>
+        <div class="settingField">
+          <label for="badMultiplier">BAD倍率</label>
+          <div class="stepperControls settingStepper">
+            <button type="button" class="stepButton" aria-label="BAD倍率を1減らす" onclick="changeSetting('badMultiplier', -1, 0)">−</button>
+            <input type="number" id="badMultiplier" class="selectOnFocus" value="3" min="0" step="1" inputmode="numeric">
+            <button type="button" class="stepButton" aria-label="BAD倍率を1増やす" onclick="changeSetting('badMultiplier', 1, 0)">＋</button>
+          </div>
+        </div>
+
+        <p id="setupError" class="error" role="alert" aria-live="polite"></p>
 
       </div>
 
       <h2>参加者</h2>
-
-      <div id="players"></div>
-
-      <button class="secondary" onclick="addPlayer()">
-        ＋ 参加者を追加
+      <div id="chipRosterSummary"></div>
+      <button type="button" class="secondary" onclick="switchMode('players')">
+        参加者を登録・編集する
       </button>
 
-      <button class="primary" onclick="goToChips()">
+      <button type="button" class="primary" onclick="goToChips()">
         次へ
       </button>
 
@@ -70,13 +111,15 @@
 
         <div id="chipInputs"></div>
 
+        <p id="chipError" class="error" role="alert" aria-live="polite"></p>
+
       </div>
 
-      <button class="secondary" onclick="backToSetup()">
+      <button type="button" class="secondary" onclick="backToSetup()">
         ← 戻る
       </button>
 
-      <button class="primary" onclick="calculate()">
+      <button type="button" class="primary" onclick="calculate()">
         清算する
       </button>
 
@@ -102,19 +145,101 @@
 
       </div>
 
-      <button class="secondary" onclick="backToChips()">
+      <button type="button" class="secondary" onclick="copyResult()">
+        📋 結果をテキストでコピー
+      </button>
+
+      <p id="copyStatus" class="copyStatus" aria-live="polite"></p>
+
+      <button type="button" class="secondary" onclick="backToChips()">
         ← 入力に戻る
       </button>
 
-      <button class="primary" onclick="newGame()">
+      <button type="button" class="primary" onclick="newGame()">
         新しい清算
       </button>
 
     </section>
 
+    </div><!-- /chipMode -->
+
+    <div id="lvMode" class="hidden">
+      <h2>ラスベガス設定</h2>
+      <div class="card">
+        <h3>プレイヤー（参加者タブの名簿から4人選択）</h3>
+        <p class="lvNote">名前の登録・変更は「参加者」タブで行ってください。ここでは出場する4人を選びます。</p>
+        <div id="lvPlayerNames"></div>
+        <div id="lvRosterGuide"></div>
+        <div class="settingField">
+          <label for="lvFirstPartner">1ホール目の組分け（使用者に確認）</label>
+          <select id="lvFirstPartner" class="lvSelect" onchange="lvSetFirstPartner(this.value)"></select>
+        </div>
+        <div class="settingField">
+          <label for="lvCurrentHole">現在のホール（「次ホール以降」適用の基準）</label>
+          <select id="lvCurrentHole" class="lvSelect" onchange="lvSetCurrentHole(this.value)"></select>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>ルールプリセット</h3>
+        <div class="settingField">
+          <label for="lvPresetSelect">保存済みプリセット</label>
+          <select id="lvPresetSelect" class="lvSelect"></select>
+        </div>
+        <div class="settingField">
+          <label for="lvPresetName">プリセット名（新規保存・上書き時に使用）</label>
+          <input type="text" id="lvPresetName" class="lvInput" placeholder="例: いつものルール">
+        </div>
+        <div class="lvButtonGrid">
+          <button type="button" class="secondary" onclick="lvLoadPreset()">呼び出す</button>
+          <button type="button" class="secondary" onclick="lvSavePresetAsNew()">名前を付けて保存</button>
+          <button type="button" class="secondary" onclick="lvOverwritePreset()">選択中を上書き（編集）</button>
+          <button type="button" class="secondary" onclick="lvDuplicatePreset()">複製</button>
+          <button type="button" class="secondary" onclick="lvDeletePreset()">削除</button>
+        </div>
+        <p class="lvNote">プリセットはこの端末のブラウザ（localStorage）に保存されます。</p>
+      </div>
+
+      <div class="card">
+        <h3>詳細ルール</h3>
+        <div id="lvSettingsForm"></div>
+        <div class="settingField">
+          <label for="lvApplyScope">ルール変更の適用範囲</label>
+          <select id="lvApplyScope" class="lvSelect">
+            <option value="all">全ホールに適用</option>
+            <option value="next">次ホール以降に適用（現在のホールの次から）</option>
+          </select>
+        </div>
+        <div id="lvMessages" aria-live="polite"></div>
+        <button type="button" class="primary" onclick="lvApplySettingsFromForm()">ルールを適用</button>
+        <button type="button" class="secondary" onclick="lvResetRound()">スコアをリセットして新しいラウンド</button>
+      </div>
+
+      <h2>ホール入力と計算根拠</h2>
+      <div id="lvHoles"></div>
+
+      <h2>集計と精算</h2>
+      <div class="card">
+        <div id="lvSummary"></div>
+      </div>
+      <button type="button" class="secondary" onclick="lvCopyResult()">📋 結果をテキストでコピー</button>
+      <p id="lvCopyStatus" class="copyStatus" aria-live="polite"></p>
+    </div><!-- /lvMode -->
+
+    <div id="finalMode" class="hidden">
+      <h2>最終支払い</h2>
+      <p class="lvNote">チップ清算とラスベガスの収支を合計した精算です。未入力・未完了でも現時点の収支で表示します。</p>
+      <div class="card">
+        <div id="finalSummary"></div>
+      </div>
+      <button type="button" class="secondary" onclick="copyFinalResult()">📋 結果をテキストでコピー</button>
+      <p id="finalCopyStatus" class="copyStatus" aria-live="polite"></p>
+    </div><!-- /finalMode -->
+
   </div>
 
   <script src="script.js"></script>
+  <script src="lasvegas.js"></script>
 
 </body>
 </html>
