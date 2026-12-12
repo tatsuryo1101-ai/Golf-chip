@@ -19,6 +19,7 @@
     <div class="modeTabs" role="tablist" aria-label="モード切替">
       <button type="button" id="tabChip" class="modeTab activeTab" onclick="switchMode('chip')">チップ清算</button>
       <button type="button" id="tabLasVegas" class="modeTab" onclick="switchMode('lasvegas')">ラスベガス</button>
+      <button type="button" id="tabFinal" class="modeTab" onclick="switchMode('final')">最終支払い</button>
     </div>
 
     <div id="chipMode">
@@ -61,7 +62,8 @@
 
       </div>
 
-      <h2>参加者</h2>
+      <h2>参加者（ラスベガスと共有）</h2>
+      <p class="lvNote">ここで変更した名前はラスベガスにも反映されます。名簿はこの端末に保存されます。</p>
 
       <div id="players"></div>
 
@@ -146,8 +148,10 @@
     <div id="lvMode" class="hidden">
       <h2>ラスベガス設定</h2>
       <div class="card">
-        <h3>プレイヤー（4人）</h3>
+        <h3>プレイヤー（共有名簿から4人選択）</h3>
+        <p class="lvNote">名前を変更するとチップ清算にも反映されます。</p>
         <div id="lvPlayerNames"></div>
+        <div id="lvRosterGuide"></div>
         <div class="settingField">
           <label for="lvFirstPartner">1ホール目の組分け（使用者に確認）</label>
           <select id="lvFirstPartner" class="lvSelect" onchange="lvSetFirstPartner(this.value)"></select>
@@ -203,6 +207,16 @@
       <button type="button" class="secondary" onclick="lvCopyResult()">📋 結果をテキストでコピー</button>
       <p id="lvCopyStatus" class="copyStatus" aria-live="polite"></p>
     </div><!-- /lvMode -->
+
+    <div id="finalMode" class="hidden">
+      <h2>最終支払い</h2>
+      <p class="lvNote">チップ清算とラスベガスの収支を合計した精算です。未入力・未完了でも現時点の収支で表示します。</p>
+      <div class="card">
+        <div id="finalSummary"></div>
+      </div>
+      <button type="button" class="secondary" onclick="copyFinalResult()">📋 結果をテキストでコピー</button>
+      <p id="finalCopyStatus" class="copyStatus" aria-live="polite"></p>
+    </div><!-- /finalMode -->
 
   </div>
 

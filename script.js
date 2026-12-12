@@ -1,11 +1,150 @@
-let players = [
-{ name: "Aさん", good: 0, bad: 0},
-{ name: "Bさん", good: 0, bad: 0},
-{ name: "Cさん", good: 0, bad: 0},
-{ name: "Dさん", good: 0, bad: 0}
-];
+/* 共有参加者名簿: チップ清算とラスベガスで同じ名簿（安定ID付き）を使う */
+const ROSTER_KEY = "golfChipRoster.v1";
+const CHIP_SETTINGS_KEY = "golfChipSettings.v1";
 
+function makeParticipantId() {
+return "p" + Date.now().toString(36) + Math.random().toString(36).slice(2, 9);
+}
+
+function createParticipant(name) {
+return { id: makeParticipantId(), name: name, good: 0, bad: 0};
+}
+
+function renameParticipantInRoster(roster, id, name) {
+const participant = roster.find((p) => p.id === id);
+if (participant) participant.name = name;
+return participant || null;
+}
+
+function storageGet(key) {
+try {
+return typeof localStorage !== "undefined" ? localStorage.getItem(key) : null;
+} catch (e) {
+return null;
+}
+}
+
+function storageSet(key, value) {
+try {
+if (typeof localStorage !== "undefined") localStorage.setItem(key, value);
+} catch (e) { /* 保存できない環境では無視 */ }
+}
+
+function loadRoster() {
+try {
+const raw = storageGet(ROSTER_KEY);
+if (raw) {
+const list = JSON.parse(raw);
+if (Array.isArray(list) && list.length >= 2) {
+return list.map((p) => ({
+id: typeof p.id === "string" && p.id ? p.id : makeParticipantId(),
+name: String(p.name || "参加者"),
+good: Number.isInteger(p.good) && p.good >= 0 ? p.good : 0,
+bad: Number.isInteger(p.bad) && p.bad >= 0 ? p.bad : 0
+}));
+}
+}
+} catch (e) { /* 壊れた保存データは初期値で開始 */ }
+// 初回は、旧ラスベガス保存データの名前があればそれを名簿の初期値にする
+try {
+const lvRaw = storageGet("golfChipLasVegasState.v1");
+if (lvRaw) {
+const lvData = JSON.parse(lvRaw);
+if (Array.isArray(lvData.players) && lvData.players.length === 4) {
+return lvData.players.map((name) => createParticipant(String(name)));
+}
+}
+} catch (e) { /* ignore */ }
+return ["Aさん", "Bさん", "Cさん", "Dさん"].map((name) => createParticipant(name));
+}
+
+let players = loadRoster();
 let lastResultText = "";
+let lastFinalText = "";
+let lastChipCalculated = false;
+let chipSettingsState = { rate: 100, goodMultiplier: 5, badMultiplier: 3};
+
+try {
+const savedSettings = JSON.parse(storageGet(CHIP_SETTINGS_KEY) || "null");
+if (savedSettings && Number.isInteger(savedSettings.rate) && savedSettings.rate >= 10 &&
+Number.isInteger(savedSettings.goodMultiplier) && savedSettings.goodMultiplier >= 0 &&
+Number.isInteger(savedSettings.badMultiplier) && savedSettings.badMultiplier >= 0) {
+chipSettingsState = savedSettings;
+}
+} catch (e) { /* ignore */ }
+
+function saveRoster() {
+storageSet(ROSTER_KEY, JSON.stringify(players.map((p) => ({
+id: p.id, name: p.name, good: p.good, bad: p.bad
+}))));
+}
+
+function saveChipSettings() {
+storageSet(CHIP_SETTINGS_KEY, JSON.stringify(chipSettingsState));
+}
+
+function getParticipant(id) {
+return players.find((p) => p.id === id) || null;
+}
+
+function participantName(id) {
+const participant = getParticipant(id);
+return participant ? participant.name : null;
+}
+
+function computeChipNet(playersList, settings) {
+const goodValue = settings.rate * settings.goodMultiplier;
+const badValue = settings.rate * settings.badMultiplier;
+const net = playersList.map(() => 0);
+playersList.forEach((player, actor) => {
+playersList.forEach((other, payer) => {
+if (actor !== payer) {
+net[actor] += goodValue * (player.good || 0);
+net[payer] -= goodValue * (player.good || 0);
+net[actor] -= badValue * (player.bad || 0);
+net[payer] += badValue * (player.bad || 0);
+}
+});
+});
+return net;
+}
+
+function readChipSettingsSilent() {
+if (typeof document === "undefined") return chipSettingsState;
+const rate = Number(document.getElementById("rate").value);
+const goodMultiplier = Number(document.getElementById("goodMultiplier").value);
+const badMultiplier = Number(document.getElementById("badMultiplier").value);
+if (!Number.isInteger(rate) || rate < 10 ||
+!Number.isInteger(goodMultiplier) || goodMultiplier < 0 ||
+!Number.isInteger(badMultiplier) || badMultiplier < 0) {
+return null;
+}
+return { rate, goodMultiplier, badMultiplier};
+}
+
+function computeChipNetById() {
+const settings = readChipSettingsSilent();
+if (!settings) return null;
+const net = computeChipNet(players, settings);
+const byId = {};
+players.forEach((player, index) => { byId[player.id] = net[index];});
+return byId;
+}
+
+function buildFinalRows(rosterList, chipById, lvById) {
+return rosterList.map((participant) => {
+const chip = chipById[participant.id] || 0;
+const lasVegas = lvById[participant.id] || 0;
+return {
+id: participant.id,
+name: participant.name,
+chip: chip,
+lasVegas: lasVegas,
+total: chip + lasVegas
+};
+});
+}
+
 
 function escapeHtml(text) {
 return String(text)
@@ -92,7 +231,7 @@ type="text"
 value="${escapeHtml(player.name)}"
 placeholder="参加者名"
 aria-label="参加者${index + 1}の名前"
-oninput="players[${index}].name = this.value"
+oninput="renamePlayer(${index}, this.value)"
 >
 
 <button
@@ -110,28 +249,39 @@ container.appendChild(div);
 }
 
 
-function addPlayer() {
-
-players.push({
-name: `参加者${players.length + 1}`,
-good: 0,
-bad: 0
-});
-
-renderPlayers();
+function renamePlayer(index, value) {
+if (!players[index]) return;
+renameParticipantInRoster(players, players[index].id, value);
+saveRoster();
+if (typeof lvSyncRosterNames === "function") lvSyncRosterNames();
+renderFinalSummary();
 }
 
+function addPlayer() {
+let suffix = players.length + 1;
+while (players.some((p) => p.name === `参加者${suffix}`)) suffix++;
+players.push(createParticipant(`参加者${suffix}`));
+saveRoster();
+renderPlayers();
+if (typeof lvSyncRosterNames === "function") lvSyncRosterNames();
+renderFinalSummary();
+}
 
 function removePlayer(index) {
-
 if (players.length <= 2) {
 showError("setupError", "参加者は2人以上必要です。");
 return;
 }
-
+if (typeof lvIsParticipantSelected === "function" &&
+lvIsParticipantSelected(players[index].id)) {
+showError("setupError", "ラスベガスで選択中の参加者は削除できません。先にラスベガスの選択を変更してください。");
+return;
+}
 players.splice(index, 1);
-
+saveRoster();
 renderPlayers();
+if (typeof lvSyncRosterNames === "function") lvSyncRosterNames();
+renderFinalSummary();
 }
 
 
@@ -148,6 +298,8 @@ player.name = `参加者${index + 1}`;
 }
 
 });
+saveRoster();
+if (typeof lvSyncRosterNames === "function") lvSyncRosterNames();
 
 document.getElementById("setupScreen")
 .classList.add("hidden");
@@ -218,6 +370,8 @@ const next = Math.max(0, players[index][type] + delta);
 players[index][type] = next;
 document.getElementById(`${type}-${index}`).value = next;
 showError("chipError", "");
+saveRoster();
+renderFinalSummary();
 }
 
 function setChip(index, type, rawValue) {
@@ -232,6 +386,8 @@ return;
 
 players[index][type] = value;
 showError("chipError", "");
+saveRoster();
+renderFinalSummary();
 }
 
 function readChipCounts() {
@@ -265,57 +421,11 @@ if (!settings ||!readChipCounts()) {
 return;
 }
 
-const goodValue = settings.rate * settings.goodMultiplier;
-const badValue = settings.rate * settings.badMultiplier;
-
-const net = players.map(() => 0);
-
-/*
-* GOOD
-*
-* GOODチップ1枚につき、
-* 行動した本人以外の全員から
-* goodValueを受け取る
-*/
-
-players.forEach((player, actor) => {
-
-players.forEach((other, payer) => {
-
-if (actor!== payer) {
-
-net[actor] += goodValue * player.good;
-net[payer] -= goodValue * player.good;
-
-}
-
-});
-
-});
-
-
-/*
-* BAD
-*
-* BADチップ1枚につき、
-* 行動した本人が
-* 他の全員へbadValueを支払う
-*/
-
-players.forEach((player, actor) => {
-
-players.forEach((other, receiver) => {
-
-if (actor!== receiver) {
-
-net[actor] -= badValue * player.bad;
-net[receiver] += badValue * player.bad;
-
-}
-
-});
-
-});
+const net = computeChipNet(players, settings);
+chipSettingsState = settings;
+saveChipSettings();
+saveRoster();
+lastChipCalculated = true;
 
 
 const payments = buildPayments(net);
@@ -324,6 +434,7 @@ showResults(net);
 showPayments(payments);
 lastResultText = buildResultText(settings, net, payments);
 document.getElementById("copyStatus").textContent = "";
+renderFinalSummary();
 }
 
 
@@ -568,6 +679,9 @@ player.good = 0;
 player.bad = 0;
 });
 lastResultText = "";
+lastChipCalculated = false;
+saveRoster();
+renderFinalSummary();
 
 document.getElementById("resultScreen")
 .classList.add("hidden");
@@ -584,9 +698,105 @@ const current = Number(input.value);
 const base = Number.isFinite(current) ? current : min;
 input.value = Math.max(min, base + delta);
 showError("setupError", "");
+const silent = readChipSettingsSilent();
+if (silent) { chipSettingsState = silent; saveChipSettings(); }
+renderFinalSummary();
 }
 
+/* 最終支払い: チップ清算 + ラスベガスの合計精算 */
+function renderFinalSummary() {
+const container = typeof document !== "undefined"
+? document.getElementById("finalSummary") : null;
+if (!container) return;
+
+const chipById = computeChipNetById();
+const lvInfo = typeof lvGetFinalInfo === "function"
+? lvGetFinalInfo()
+: { yenById: {}, complete: false, enteredHoles: 0, totalHoles: 0, selectedCount: 0};
+const rows = buildFinalRows(players, chipById || {}, lvInfo.yenById || {});
+const payments = buildPayments(rows.map((row) => row.total));
+
+const notes = [];
+if (!chipById) {
+notes.push("チップ清算の設定（レート・倍率）が不正なため、チップ収支は0円で表示しています。");
+} else if (!lastChipCalculated && players.every((p) => !p.good && !p.bad)) {
+notes.push("チップ未入力（現時点の収支で表示）");
+}
+if (lvInfo.selectedCount < 4) {
+notes.push(`ラスベガス参加者が${lvInfo.selectedCount}人しか選択されていません（4人必要、現時点の収支で表示）`);
+} else if (!lvInfo.complete) {
+notes.push(`ラスベガス未完了（${lvInfo.enteredHoles}/${lvInfo.totalHoles}ホール入力済み、現時点の収支で表示）`);
+}
+
+const moneyCell = (value) =>
+`<span class="${value > 0 ? "plus" : value < 0 ? "minus" : ""}">${formatYen(value)}</span>`;
+
+const rowsHtml = rows.map((row) => `
+<div class="finalRow">
+<span class="finalName">${escapeHtml(row.name)}</span>
+${moneyCell(row.chip)}
+${moneyCell(row.lasVegas)}
+${moneyCell(row.total)}
+</div>`).join("");
+
+const paymentsHtml = payments.length
+? payments.map((payment) => `
+<div class="payment">${escapeHtml(rows[payment.from].name)} → ${escapeHtml(rows[payment.to].name)}　<strong>${payment.amount.toLocaleString("ja-JP")}円</strong></div>`).join("")
+: `<div class="empty">支払いはありません</div>`;
+
+container.innerHTML =
+notes.map((note) => `<p class="lvWarning">⚠ ${escapeHtml(note)}</p>`).join("") +
+`<div class="finalRow finalHead"><span>参加者</span><span>チップ</span><span>ラスベガス</span><span>合計</span></div>` +
+rowsHtml +
+`<h3>支払い（合計で最小化）</h3>${paymentsHtml}`;
+
+const lines = ["⛳ 最終支払い（チップ清算＋ラスベガス）"];
+notes.forEach((note) => lines.push(`※ ${note}`));
+lines.push("");
+rows.forEach((row) => {
+lines.push(`${row.name}: チップ ${formatYen(row.chip)} / ラスベガス ${formatYen(row.lasVegas)} / 合計 ${formatYen(row.total)}`);
+});
+lines.push("", "支払い:");
+if (payments.length === 0) lines.push("支払いはありません");
+payments.forEach((payment) => {
+lines.push(`${rows[payment.from].name} → ${rows[payment.to].name}　${payment.amount.toLocaleString("ja-JP")}円`);
+});
+lastFinalText = lines.join("\n");
+}
+
+async function copyTextWithFallback(text, statusId) {
+const status = document.getElementById(statusId);
+try {
+await navigator.clipboard.writeText(text);
+status.textContent = "結果をコピーしました。";
+} catch (error) {
+const textarea = document.createElement("textarea");
+textarea.value = text;
+textarea.style.position = "fixed";
+textarea.style.opacity = "0";
+document.body.appendChild(textarea);
+textarea.select();
+let copied = false;
+try {
+copied = document.execCommand("copy");
+} catch (fallbackError) {
+copied = false;
+}
+document.body.removeChild(textarea);
+status.textContent = copied
+? "結果をコピーしました。"
+: "コピーできませんでした。結果を長押しして選択してください。";
+}
+}
+
+async function copyFinalResult() {
+renderFinalSummary();
+await copyTextWithFallback(lastFinalText, "finalCopyStatus");
+}
+
+
 // タップ/フォーカス時に既存の数字を全選択し、そのまま打てば置き換わるようにする
+function attachChipSelectOnFocus() {
 document.querySelectorAll(".selectOnFocus").forEach((input) => {
 let justFocused = false;
 
@@ -609,6 +819,25 @@ justFocused = false;
 }
 });
 });
+}
 
-
+if (typeof document !== "undefined") {
+document.getElementById("rate").value = chipSettingsState.rate;
+document.getElementById("goodMultiplier").value = chipSettingsState.goodMultiplier;
+document.getElementById("badMultiplier").value = chipSettingsState.badMultiplier;
+["rate", "goodMultiplier", "badMultiplier"].forEach((id) => {
+document.getElementById(id).addEventListener("change", () => {
+const silent = readChipSettingsSilent();
+if (silent) { chipSettingsState = silent; saveChipSettings(); }
+renderFinalSummary();
+});
+});
+attachChipSelectOnFocus();
 renderPlayers();
+}
+
+if (typeof module !== "undefined" && module.exports) {
+module.exports = {
+createParticipant, renameParticipantInRoster, computeChipNet, buildFinalRows, buildPayments
+};
+}
