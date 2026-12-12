@@ -165,6 +165,7 @@
 
     <div id="lvMode" class="hidden">
       <h2>ラスベガス</h2>
+      <button type="button" class="lvResetButton" onclick="lvOpenResetDialog()">↺ リセット</button>
       <div id="lvHoles"></div>
 
       <h2>集計と精算</h2>
@@ -223,12 +224,26 @@
         </div>
         <div id="lvMessages" aria-live="polite"></div>
         <button type="button" class="primary" onclick="lvApplySettingsFromForm()">ルールを適用</button>
-        <button type="button" class="secondary" onclick="lvResetRound()">スコアをリセットして新しいラウンド</button>
+        <button type="button" class="secondary" onclick="lvOpenResetDialog()">リセット</button>
       </div>
 
         </div>
       </details>
 
+
+      <dialog id="lvResetDialog" class="lvResetDialog" aria-labelledby="lvResetDialogTitle">
+        <h3 id="lvResetDialogTitle">ラスベガスをリセットしますか？</h3>
+        <p class="lvNote">どちらも参加者・保存済みプリセット・チップ清算は残ります。</p>
+        <button type="button" class="primary lvResetOption" onclick="lvResetScoresOnly()">
+          スコアだけリセット
+          <span>全ホールのスコアと組分けの手動変更を消します。ルール設定はそのままです。</span>
+        </button>
+        <button type="button" class="secondary lvResetOption" onclick="lvResetLasVegasAll()">
+          ラスベガス初期化
+          <span>スコアを消し、ルール設定も初期プリセットに戻します。</span>
+        </button>
+        <button type="button" class="lvResetCancel" onclick="lvCloseResetDialog()">キャンセル</button>
+      </dialog>
     </div><!-- /lvMode -->
 
     <div id="finalMode" class="hidden">
