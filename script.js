@@ -16,6 +16,26 @@ if (participant) participant.name = name;
 return participant || null;
 }
 
+function moveParticipantInRoster(roster, index, delta) {
+const target = index + delta;
+if (index < 0 || index >= roster.length || target < 0 || target >= roster.length) {
+return false;
+}
+const moved = roster.splice(index, 1)[0];
+roster.splice(target, 0, moved);
+return true;
+}
+
+function canRemoveParticipant(roster, id, selectedIds) {
+if (roster.length <= 2) {
+return { ok: false, reason: "参加者は2人以上必要です。"};
+}
+if (Array.isArray(selectedIds) && selectedIds.includes(id)) {
+return { ok: false, reason: "ラスベガスで選択中の参加者は削除できません。先にラスベガスの選択を変更してください。"};
+}
+return { ok: true, reason: ""};
+}
+
 function storageGet(key) {
 try {
 return typeof localStorage !== "undefined" ? localStorage.getItem(key) : null;
@@ -217,10 +237,13 @@ badMultiplier: badMultiplier.value
 
 function renderPlayers() {
 const container = document.getElementById("players");
+if (!container) return;
 
 container.innerHTML = "";
 
 players.forEach((player, index) => {
+const selected = typeof lvIsParticipantSelected === "function" &&
+lvIsParticipantSelected(player.id);
 
 const div = document.createElement("div");
 div.className = "player";
@@ -236,25 +259,69 @@ oninput="renamePlayer(${index}, this.value)"
 
 <button
 type="button"
+class="moveButton"
+aria-label="${escapeHtml(player.name)}を上へ移動"
+${index === 0 ? "disabled" : ""}
+onclick="movePlayer(${index}, -1)"
+>
+↑
+</button>
+
+<button
+type="button"
+class="moveButton"
+aria-label="${escapeHtml(player.name)}を下へ移動"
+${index === players.length - 1 ? "disabled" : ""}
+onclick="movePlayer(${index}, 1)"
+>
+↓
+</button>
+
+<button
+type="button"
 class="remove"
 aria-label="${escapeHtml(player.name)}を削除"
 onclick="removePlayer(${index})"
 >
 ×
 </button>
+${selected ? '<span class="lvSelectedBadge">ラスベガス選択中</span>' : ""}
 `;
 
 container.appendChild(div);
 });
 }
 
+function renderChipRosterSummary() {
+const container = typeof document !== "undefined"
+? document.getElementById("chipRosterSummary") : null;
+if (!container) return;
+const names = players.map((player) =>
+`<span class="rosterChip">${escapeHtml(player.name)}</span>`).join("");
+const guide = players.length < 4
+? `<p class="lvWarning">⚠ 参加者が${players.length}人です。ラスベガスには4人必要なので、「参加者」タブで登録してください。</p>`
+: "";
+container.innerHTML =
+`<p class="lvNote">登録済み ${players.length}人（変更は「参加者」タブから）</p>` +
+`<div class="rosterChips">${names}</div>` + guide;
+}
+
+function refreshRosterViews() {
+renderChipRosterSummary();
+if (typeof document !== "undefined" &&
+document.getElementById("chipInputs") &&
+!document.getElementById("chipScreen").classList.contains("hidden")) {
+renderChipInputs();
+}
+if (typeof lvSyncRosterNames === "function") lvSyncRosterNames();
+renderFinalSummary();
+}
 
 function renamePlayer(index, value) {
 if (!players[index]) return;
 renameParticipantInRoster(players, players[index].id, value);
 saveRoster();
-if (typeof lvSyncRosterNames === "function") lvSyncRosterNames();
-renderFinalSummary();
+refreshRosterViews();
 }
 
 function addPlayer() {
@@ -262,28 +329,32 @@ let suffix = players.length + 1;
 while (players.some((p) => p.name === `参加者${suffix}`)) suffix++;
 players.push(createParticipant(`参加者${suffix}`));
 saveRoster();
+showError("playersError", "");
 renderPlayers();
-if (typeof lvSyncRosterNames === "function") lvSyncRosterNames();
-renderFinalSummary();
+refreshRosterViews();
+}
+
+function movePlayer(index, delta) {
+if (!moveParticipantInRoster(players, index, delta)) return;
+saveRoster();
+showError("playersError", "");
+renderPlayers();
+refreshRosterViews();
 }
 
 function removePlayer(index) {
-if (players.length <= 2) {
-showError("setupError", "参加者は2人以上必要です。");
-return;
-}
-if (typeof lvIsParticipantSelected === "function" &&
-lvIsParticipantSelected(players[index].id)) {
-showError("setupError", "ラスベガスで選択中の参加者は削除できません。先にラスベガスの選択を変更してください。");
+const selectedIds = typeof lvPlayerIds !== "undefined" ? lvPlayerIds : [];
+const check = canRemoveParticipant(players, players[index] && players[index].id, selectedIds);
+if (!check.ok) {
+showError("playersError", check.reason);
 return;
 }
 players.splice(index, 1);
 saveRoster();
+showError("playersError", "");
 renderPlayers();
-if (typeof lvSyncRosterNames === "function") lvSyncRosterNames();
-renderFinalSummary();
+refreshRosterViews();
 }
-
 
 function goToChips() {
 
@@ -299,7 +370,8 @@ player.name = `参加者${index + 1}`;
 
 });
 saveRoster();
-if (typeof lvSyncRosterNames === "function") lvSyncRosterNames();
+renderPlayers();
+refreshRosterViews();
 
 document.getElementById("setupScreen")
 .classList.add("hidden");
@@ -681,7 +753,7 @@ player.bad = 0;
 lastResultText = "";
 lastChipCalculated = false;
 saveRoster();
-renderFinalSummary();
+refreshRosterViews();
 
 document.getElementById("resultScreen")
 .classList.add("hidden");
@@ -834,10 +906,11 @@ renderFinalSummary();
 });
 attachChipSelectOnFocus();
 renderPlayers();
+renderChipRosterSummary();
 }
 
 if (typeof module !== "undefined" && module.exports) {
 module.exports = {
-createParticipant, renameParticipantInRoster, computeChipNet, buildFinalRows, buildPayments
+createParticipant, renameParticipantInRoster, moveParticipantInRoster, canRemoveParticipant, computeChipNet, buildFinalRows, buildPayments
 };
 }

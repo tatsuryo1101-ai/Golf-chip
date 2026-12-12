@@ -355,3 +355,34 @@ button:active {
   .finalRow { grid-template-columns: 1fr 0.9fr 0.9fr 0.9fr; font-size: 13px; gap: 4px; }
   .lvPlayerSelectRow { grid-template-columns: 1fr; }
 }
+
+/* 4タブ・参加者タブ */
+.modeTabs { grid-template-columns: 1fr 1fr 1fr 1fr; gap: 6px; }
+.modeTab { font-size: 14px; padding: 13px 2px; }
+.player { flex-wrap: wrap; align-items: stretch; }
+.player input { flex: 1 1 140px; }
+.moveButton {
+  width: 48px; flex: 0 0 48px; min-height: 48px;
+  border: none; border-radius: 9px; background: #eee;
+  font-size: 18px; margin: 0; padding: 0; color: #222;
+}
+.moveButton:disabled { opacity: 0.35; }
+.lvSelectedBadge {
+  flex: 0 0 auto; align-self: center;
+  background: #e8f5e9; color: #1e7d32; border: 1px solid #a5d6a7;
+  border-radius: 999px; padding: 6px 10px; font-size: 13px; font-weight: bold;
+}
+.rosterChips { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0; }
+.rosterChip {
+  background: #eef4ff; border: 1px solid #b9cdf5; color: #1a2a4a;
+  border-radius: 999px; padding: 8px 14px; font-size: 16px; font-weight: bold;
+  overflow-wrap: anywhere;
+}
+.lvPlayerSelectRow { grid-template-columns: 52px 1fr; align-items: center; }
+.lvSlotLabel { font-weight: bold; color: #555; }
+.lvSelectedName { grid-column: 2; font-size: 14px; color: #1e7d32; font-weight: bold; overflow-wrap: anywhere; }
+.lvNotSelected { color: #b26a00; }
+@media (max-width: 420px) {
+  .modeTab { font-size: 13px; }
+  .lvPlayerSelectRow { grid-template-columns: 48px 1fr; }
+}

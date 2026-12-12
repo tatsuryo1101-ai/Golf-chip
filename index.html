@@ -17,12 +17,33 @@
     </header>
 
     <div class="modeTabs" role="tablist" aria-label="モード切替">
-      <button type="button" id="tabChip" class="modeTab activeTab" onclick="switchMode('chip')">チップ清算</button>
+      <button type="button" id="tabPlayers" class="modeTab activeTab" onclick="switchMode('players')">参加者</button>
+      <button type="button" id="tabChip" class="modeTab" onclick="switchMode('chip')">チップ清算</button>
       <button type="button" id="tabLasVegas" class="modeTab" onclick="switchMode('lasvegas')">ラスベガス</button>
       <button type="button" id="tabFinal" class="modeTab" onclick="switchMode('final')">最終支払い</button>
     </div>
 
-    <div id="chipMode">
+    <div id="playersMode">
+      <h2>参加者登録</h2>
+      <p class="lvNote">参加者の登録・名前変更・追加・削除・並び替えはここで行います。変更はチップ清算・ラスベガス・最終支払いのすべてに反映され、この端末に保存されます。</p>
+
+      <div id="players"></div>
+
+      <p id="playersError" class="error" role="alert" aria-live="polite"></p>
+
+      <button type="button" class="secondary" onclick="addPlayer()">
+        ＋ 参加者を追加
+      </button>
+
+      <button type="button" class="primary" onclick="switchMode('chip')">
+        チップ清算へ
+      </button>
+      <button type="button" class="secondary" onclick="switchMode('lasvegas')">
+        ラスベガスへ
+      </button>
+    </div><!-- /playersMode -->
+
+    <div id="chipMode" class="hidden">
 
     <!-- 設定 -->
     <section id="setupScreen" class="screen">
@@ -62,13 +83,10 @@
 
       </div>
 
-      <h2>参加者（ラスベガスと共有）</h2>
-      <p class="lvNote">ここで変更した名前はラスベガスにも反映されます。名簿はこの端末に保存されます。</p>
-
-      <div id="players"></div>
-
-      <button type="button" class="secondary" onclick="addPlayer()">
-        ＋ 参加者を追加
+      <h2>参加者</h2>
+      <div id="chipRosterSummary"></div>
+      <button type="button" class="secondary" onclick="switchMode('players')">
+        参加者を登録・編集する
       </button>
 
       <button type="button" class="primary" onclick="goToChips()">
@@ -148,8 +166,8 @@
     <div id="lvMode" class="hidden">
       <h2>ラスベガス設定</h2>
       <div class="card">
-        <h3>プレイヤー（共有名簿から4人選択）</h3>
-        <p class="lvNote">名前を変更するとチップ清算にも反映されます。</p>
+        <h3>プレイヤー（参加者タブの名簿から4人選択）</h3>
+        <p class="lvNote">名前の登録・変更は「参加者」タブで行ってください。ここでは出場する4人を選びます。</p>
         <div id="lvPlayerNames"></div>
         <div id="lvRosterGuide"></div>
         <div class="settingField">

@@ -563,17 +563,19 @@ const options = [`<option value="" ${!id ? "selected" : ""}>未選択</option>`]
 .concat(roster.map((p) =>
 `<option value="${lvEsc(p.id)}" ${p.id === id ? "selected" : ""}>${lvEsc(p.name)}</option>`))
 .join("");
-const nameValue = id ? lvPlayers[i] : "";
+const display = id
+? `<span class="lvSelectedName">選択中：${lvEsc(lvPlayers[i])}</span>`
+: `<span class="lvSelectedName lvNotSelected">未選択</span>`;
 return `<div class="lvPlayerSelectRow">
+<span class="lvSlotLabel">${i + 1}人目</span>
 <select class="lvSelect" aria-label="ラスベガス参加者${i + 1}の選択" onchange="lvSelectPlayer(${i}, this.value)">${options}</select>
-<input type="text" value="${lvEsc(nameValue)}" placeholder="名前" ${id ? "" : "disabled"}
-aria-label="ラスベガス参加者${i + 1}の名前" oninput="lvSetPlayerName(${i}, this.value)">
+${display}
 </div>`;
 }).join("");
 const guide = document.getElementById("lvRosterGuide");
 if (roster.length < 4) {
-guide.innerHTML = `<p class="lvWarning">⚠ 共有名簿が${roster.length}人しかいません。ラスベガスには4人必要です。</p>
-<button type="button" class="secondary" onclick="lvAddParticipantFromGuide()">＋ 参加者を追加して選択する</button>`;
+guide.innerHTML = `<p class="lvWarning">⚠ 登録済み参加者が${roster.length}人しかいません。ラスベガスには4人必要です。</p>
+<button type="button" class="secondary" onclick="switchMode('players')">「参加者」タブで登録する</button>`;
 } else if (lvSelectedCount() < 4) {
 guide.innerHTML = `<p class="lvWarning">⚠ ラスベガスの参加者を4人選択してください（現在${lvSelectedCount()}人）。</p>`;
 } else {
@@ -590,40 +592,6 @@ cur.innerHTML = lvHoles.map((_, i) =>
 `<option value="${i}" ${i === lvCurrentHole ? "selected" : ""}>${i + 1}ホール目</option>`).join("");
 }
 
-function lvSetPlayerName(index, value) {
-const id = lvPlayerIds[index];
-if (!id) return;
-if (typeof renameParticipantInRoster === "function") {
-renameParticipantInRoster(lvRoster(), id, value);
-}
-if (typeof saveRoster === "function") saveRoster();
-lvSyncPlayerNamesFromRoster();
-// 入力中の欄を再描画しないよう、名前入力欄以外だけ更新する
-if (typeof renderPlayers === "function") renderPlayers();
-const sel = document.getElementById("lvFirstPartner");
-if (sel) {
-const current = lvFirstPartner;
-lvRenderPlayersAndFirstTeamPreservingFocus(index);
-lvFirstPartner = current;
-}
-lvRenderHolesAndSummary();
-if (typeof renderFinalSummary === "function") renderFinalSummary();
-}
-function lvRenderPlayersAndFirstTeamPreservingFocus(focusIndex) {
-// 選択肢の表示名だけ最新化し、入力中の名前欄のフォーカス・カーソルを保つ
-const active = document.activeElement;
-const selectionStart = active && typeof active.selectionStart === "number"
-? active.selectionStart : null;
-lvRenderPlayersAndFirstTeam();
-const inputs = document.querySelectorAll("#lvPlayerNames input[type='text']");
-const target = inputs[focusIndex];
-if (target && active && active.tagName === "INPUT") {
-target.focus();
-if (selectionStart !== null) {
-try { target.setSelectionRange(selectionStart, selectionStart); } catch (e) { /* ignore */ }
-}
-}
-}
 function lvSelectPlayer(slot, id) {
 const nextId = id || null;
 if (nextId) {
@@ -638,22 +606,11 @@ lvSyncPlayerNamesFromRoster();
 lvSaveState();
 lvRenderPlayersAndFirstTeam();
 lvRenderHolesAndSummary();
+if (typeof renderPlayers === "function") renderPlayers();
 if (typeof renderFinalSummary === "function") renderFinalSummary();
 }
 function lvAddParticipantFromGuide() {
-if (typeof addPlayer !== "function") return;
-addPlayer();
-const roster = lvRoster();
-const added = roster[roster.length - 1];
-const emptySlot = lvPlayerIds.indexOf(null);
-if (added && emptySlot >= 0 && !lvPlayerIds.includes(added.id)) {
-lvPlayerIds[emptySlot] = added.id;
-}
-lvSyncPlayerNamesFromRoster();
-lvSaveState();
-lvRenderPlayersAndFirstTeam();
-lvRenderHolesAndSummary();
-if (typeof renderFinalSummary === "function") renderFinalSummary();
+switchMode("players");
 }
 
 function lvSetFirstPartner(value) {
@@ -1024,17 +981,28 @@ lvRenderHolesAndSummary();
 }
 
 function switchMode(mode) {
+document.getElementById("playersMode").classList.toggle("hidden", mode !== "players");
 document.getElementById("chipMode").classList.toggle("hidden", mode !== "chip");
 document.getElementById("lvMode").classList.toggle("hidden", mode !== "lasvegas");
 document.getElementById("finalMode").classList.toggle("hidden", mode !== "final");
+document.getElementById("tabPlayers").classList.toggle("activeTab", mode === "players");
 document.getElementById("tabChip").classList.toggle("activeTab", mode === "chip");
 document.getElementById("tabLasVegas").classList.toggle("activeTab", mode === "lasvegas");
 document.getElementById("tabFinal").classList.toggle("activeTab", mode === "final");
+if (mode === "players" && typeof renderPlayers === "function") renderPlayers();
+if (mode === "chip") {
+if (typeof renderChipRosterSummary === "function") renderChipRosterSummary();
+if (!document.getElementById("chipScreen").classList.contains("hidden") &&
+typeof renderChipInputs === "function") renderChipInputs();
+}
+if (mode === "lasvegas") lvSyncRosterNames();
 if (mode === "final" && typeof renderFinalSummary === "function") renderFinalSummary();
 }
 
 if (typeof document!== "undefined") {
 lvLoadState();
 lvRenderAll();
+if (typeof renderPlayers === "function") renderPlayers();
+if (typeof renderChipRosterSummary === "function") renderChipRosterSummary();
 if (typeof renderFinalSummary === "function") renderFinalSummary();
 }
