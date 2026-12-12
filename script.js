@@ -47,8 +47,8 @@ showError("setupError", rate.error);
 rateInput.focus();
 return null;
 }
-if (rate.value <= 0) {
-showError("setupError", "レートは1円以上で入力してください。");
+if (rate.value < 10) {
+showError("setupError", "レートは10円以上で入力してください。");
 rateInput.focus();
 return null;
 }
@@ -576,6 +576,39 @@ document.getElementById("setupScreen")
 .classList.remove("hidden");
 
 }
+
+
+function changeSetting(id, delta, min) {
+const input = document.getElementById(id);
+const current = Number(input.value);
+const base = Number.isFinite(current) ? current : min;
+input.value = Math.max(min, base + delta);
+showError("setupError", "");
+}
+
+// タップ/フォーカス時に既存の数字を全選択し、そのまま打てば置き換わるようにする
+document.querySelectorAll(".selectOnFocus").forEach((input) => {
+let justFocused = false;
+
+input.addEventListener("focus", () => {
+justFocused = true;
+setTimeout(() => {
+input.select();
+}, 0);
+setTimeout(() => {
+justFocused = false;
+}, 500);
+});
+
+// フォーカス直後のタップでカーソル位置が数字の左へ移動して
+// 全選択が解除されるのを防ぐ
+input.addEventListener("mouseup", (event) => {
+if (justFocused) {
+event.preventDefault();
+justFocused = false;
+}
+});
+});
 
 
 renderPlayers();

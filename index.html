@@ -23,20 +23,32 @@
 
       <div class="card">
 
-        <label>
-          レート（円）
-          <input type="number" id="rate" value="100" min="1" step="1" inputmode="numeric">
-        </label>
+        <div class="settingField">
+          <label for="rate">レート（円）</label>
+          <div class="stepperControls settingStepper">
+            <button type="button" class="stepButton" aria-label="レートを10円減らす" onclick="changeSetting('rate', -10, 10)">−</button>
+            <input type="number" id="rate" class="selectOnFocus" value="100" min="10" step="10" inputmode="numeric">
+            <button type="button" class="stepButton" aria-label="レートを10円増やす" onclick="changeSetting('rate', 10, 10)">＋</button>
+          </div>
+        </div>
 
-        <label>
-          GOOD倍率
-          <input type="number" id="goodMultiplier" value="5" min="0" step="1" inputmode="numeric">
-        </label>
+        <div class="settingField">
+          <label for="goodMultiplier">GOOD倍率</label>
+          <div class="stepperControls settingStepper">
+            <button type="button" class="stepButton" aria-label="GOOD倍率を1減らす" onclick="changeSetting('goodMultiplier', -1, 0)">−</button>
+            <input type="number" id="goodMultiplier" class="selectOnFocus" value="5" min="0" step="1" inputmode="numeric">
+            <button type="button" class="stepButton" aria-label="GOOD倍率を1増やす" onclick="changeSetting('goodMultiplier', 1, 0)">＋</button>
+          </div>
+        </div>
 
-        <label>
-          BAD倍率
-          <input type="number" id="badMultiplier" value="3" min="0" step="1" inputmode="numeric">
-        </label>
+        <div class="settingField">
+          <label for="badMultiplier">BAD倍率</label>
+          <div class="stepperControls settingStepper">
+            <button type="button" class="stepButton" aria-label="BAD倍率を1減らす" onclick="changeSetting('badMultiplier', -1, 0)">−</button>
+            <input type="number" id="badMultiplier" class="selectOnFocus" value="3" min="0" step="1" inputmode="numeric">
+            <button type="button" class="stepButton" aria-label="BAD倍率を1増やす" onclick="changeSetting('badMultiplier', 1, 0)">＋</button>
+          </div>
+        </div>
 
         <p id="setupError" class="error" role="alert" aria-live="polite"></p>
 
