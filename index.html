@@ -13,8 +13,15 @@
 
     <header>
       <h1>⛳ GOLF CHIP</h1>
-      <p>チップ清算アプリ</p>
+      <p>チップ清算・ラスベガス清算アプリ</p>
     </header>
+
+    <div class="modeTabs" role="tablist" aria-label="モード切替">
+      <button type="button" id="tabChip" class="modeTab activeTab" onclick="switchMode('chip')">チップ清算</button>
+      <button type="button" id="tabLasVegas" class="modeTab" onclick="switchMode('lasvegas')">ラスベガス</button>
+    </div>
+
+    <div id="chipMode">
 
     <!-- 設定 -->
     <section id="setupScreen" class="screen">
@@ -134,9 +141,73 @@
 
     </section>
 
+    </div><!-- /chipMode -->
+
+    <div id="lvMode" class="hidden">
+      <h2>ラスベガス設定</h2>
+      <div class="card">
+        <h3>プレイヤー（4人）</h3>
+        <div id="lvPlayerNames"></div>
+        <div class="settingField">
+          <label for="lvFirstPartner">1ホール目の組分け（使用者に確認）</label>
+          <select id="lvFirstPartner" class="lvSelect" onchange="lvSetFirstPartner(this.value)"></select>
+        </div>
+        <div class="settingField">
+          <label for="lvCurrentHole">現在のホール（「次ホール以降」適用の基準）</label>
+          <select id="lvCurrentHole" class="lvSelect" onchange="lvSetCurrentHole(this.value)"></select>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>ルールプリセット</h3>
+        <div class="settingField">
+          <label for="lvPresetSelect">保存済みプリセット</label>
+          <select id="lvPresetSelect" class="lvSelect"></select>
+        </div>
+        <div class="settingField">
+          <label for="lvPresetName">プリセット名（新規保存・上書き時に使用）</label>
+          <input type="text" id="lvPresetName" class="lvInput" placeholder="例: いつものルール">
+        </div>
+        <div class="lvButtonGrid">
+          <button type="button" class="secondary" onclick="lvLoadPreset()">呼び出す</button>
+          <button type="button" class="secondary" onclick="lvSavePresetAsNew()">名前を付けて保存</button>
+          <button type="button" class="secondary" onclick="lvOverwritePreset()">選択中を上書き（編集）</button>
+          <button type="button" class="secondary" onclick="lvDuplicatePreset()">複製</button>
+          <button type="button" class="secondary" onclick="lvDeletePreset()">削除</button>
+        </div>
+        <p class="lvNote">プリセットはこの端末のブラウザ（localStorage）に保存されます。</p>
+      </div>
+
+      <div class="card">
+        <h3>詳細ルール</h3>
+        <div id="lvSettingsForm"></div>
+        <div class="settingField">
+          <label for="lvApplyScope">ルール変更の適用範囲</label>
+          <select id="lvApplyScope" class="lvSelect">
+            <option value="all">全ホールに適用</option>
+            <option value="next">次ホール以降に適用（現在のホールの次から）</option>
+          </select>
+        </div>
+        <div id="lvMessages" aria-live="polite"></div>
+        <button type="button" class="primary" onclick="lvApplySettingsFromForm()">ルールを適用</button>
+        <button type="button" class="secondary" onclick="lvResetRound()">スコアをリセットして新しいラウンド</button>
+      </div>
+
+      <h2>ホール入力と計算根拠</h2>
+      <div id="lvHoles"></div>
+
+      <h2>集計と精算</h2>
+      <div class="card">
+        <div id="lvSummary"></div>
+      </div>
+      <button type="button" class="secondary" onclick="lvCopyResult()">📋 結果をテキストでコピー</button>
+      <p id="lvCopyStatus" class="copyStatus" aria-live="polite"></p>
+    </div><!-- /lvMode -->
+
   </div>
 
   <script src="script.js"></script>
+  <script src="lasvegas.js"></script>
 
 </body>
 </html>

@@ -303,3 +303,28 @@ button:active {
     display: none;
   }
 }
+
+.modeTabs { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 10px; }
+.modeTab { background: white; border: 1px solid #ddd; color: #333; margin-top: 0; }
+.modeTab.activeTab { background: #222; color: white; border-color: #222; }
+.lvSelect, .lvInput { width: 100%; margin-top: 7px; padding: 13px; border: 1px solid #ddd; border-radius: 9px; font-size: 16px; min-height: 48px; background: white; }
+.lvCheck { display: flex; align-items: center; gap: 10px; font-weight: bold; margin-bottom: 18px; }
+.lvCheck input { width: 24px; height: 24px; margin: 0; flex: 0 0 24px; }
+.lvButtonGrid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.lvButtonGrid button { margin-top: 0; }
+.lvNote, .lvOrder { color: #777; font-size: 14px; }
+.lvWarning { color: #b26a00; font-weight: bold; }
+.lvHole h3, .card h3 { margin-top: 4px; }
+.lvScoreRow { display: grid; grid-template-columns: 1fr 150px 64px; gap: 8px; align-items: center; padding: 8px 0; border-bottom: 1px solid #eee; }
+.lvScoreName { font-weight: bold; overflow-wrap: anywhere; }
+.lvScoreStepper { grid-template-columns: 44px 1fr 44px; }
+.lvScoreStepper input { margin: 0; padding: 10px 4px; text-align: center; font-size: 18px; min-width: 0; -moz-appearance: textfield; appearance: textfield; }
+.lvScoreStepper input::-webkit-outer-spin-button, .lvScoreStepper input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+.lvCapped { color: #777; font-size: 13px; }
+.lvDetail { background: #f7f7f7; border-radius: 9px; padding: 12px; white-space: pre-wrap; font-family: inherit; font-size: 15px; line-height: 1.6; overflow-wrap: anywhere; }
+.lvCumulative { font-weight: bold; overflow-wrap: anywhere; }
+@media (max-width: 420px) {
+  .lvScoreRow { grid-template-columns: 1fr 140px; }
+  .lvCapped { grid-column: 2; text-align: right; }
+  .lvButtonGrid { grid-template-columns: 1fr; }
+}
