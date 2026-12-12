@@ -25,18 +25,20 @@
 
         <label>
           レート（円）
-          <input type="number" id="rate" value="100" min="1">
+          <input type="number" id="rate" value="100" min="1" step="1" inputmode="numeric">
         </label>
 
         <label>
           GOOD倍率
-          <input type="number" id="goodMultiplier" value="5" min="0">
+          <input type="number" id="goodMultiplier" value="5" min="0" step="1" inputmode="numeric">
         </label>
 
         <label>
           BAD倍率
-          <input type="number" id="badMultiplier" value="3" min="0">
+          <input type="number" id="badMultiplier" value="3" min="0" step="1" inputmode="numeric">
         </label>
+
+        <p id="setupError" class="error" role="alert" aria-live="polite"></p>
 
       </div>
 
@@ -44,11 +46,11 @@
 
       <div id="players"></div>
 
-      <button class="secondary" onclick="addPlayer()">
+      <button type="button" class="secondary" onclick="addPlayer()">
         ＋ 参加者を追加
       </button>
 
-      <button class="primary" onclick="goToChips()">
+      <button type="button" class="primary" onclick="goToChips()">
         次へ
       </button>
 
@@ -70,13 +72,15 @@
 
         <div id="chipInputs"></div>
 
+        <p id="chipError" class="error" role="alert" aria-live="polite"></p>
+
       </div>
 
-      <button class="secondary" onclick="backToSetup()">
+      <button type="button" class="secondary" onclick="backToSetup()">
         ← 戻る
       </button>
 
-      <button class="primary" onclick="calculate()">
+      <button type="button" class="primary" onclick="calculate()">
         清算する
       </button>
 
@@ -102,11 +106,17 @@
 
       </div>
 
-      <button class="secondary" onclick="backToChips()">
+      <button type="button" class="secondary" onclick="copyResult()">
+        📋 結果をテキストでコピー
+      </button>
+
+      <p id="copyStatus" class="copyStatus" aria-live="polite"></p>
+
+      <button type="button" class="secondary" onclick="backToChips()">
         ← 入力に戻る
       </button>
 
-      <button class="primary" onclick="newGame()">
+      <button type="button" class="primary" onclick="newGame()">
         新しい清算
       </button>
 

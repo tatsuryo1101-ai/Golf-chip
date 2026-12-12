@@ -7,12 +7,13 @@ body {
   background: #f4f5f7;
   font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
   color: #222;
+  -webkit-tap-highlight-color: transparent;
 }
 
 .app {
   max-width: 600px;
   margin: 0 auto;
-  padding: 20px;
+  padding: 20px 16px 40px;
 }
 
 header {
@@ -56,6 +57,7 @@ input {
   border: 1px solid #ddd;
   border-radius: 9px;
   font-size: 18px;
+  min-height: 48px;
 }
 
 .player {
@@ -66,14 +68,18 @@ input {
 
 .player input {
   margin: 0;
+  min-width: 0;
 }
 
 .remove {
-  width: 45px;
+  width: 48px;
+  flex: 0 0 48px;
   border: none;
   border-radius: 9px;
   background: #eee;
   font-size: 18px;
+  margin: 0;
+  padding: 0;
 }
 
 button {
@@ -85,6 +91,12 @@ button {
   font-size: 17px;
   font-weight: bold;
   cursor: pointer;
+  min-height: 52px;
+  touch-action: manipulation;
+}
+
+button:active {
+  opacity: 0.75;
 }
 
 .primary {
@@ -102,36 +114,98 @@ button {
   display: none;
 }
 
-.chipHeader,
-.chipRow {
-  display: grid;
-  grid-template-columns: 1fr 80px 80px;
-  gap: 10px;
-  align-items: center;
+.error {
+  color: #c0392b;
+  font-weight: bold;
+  margin: 10px 0 0;
+}
+
+.error:empty {
+  display: none;
+}
+
+.copyStatus {
+  color: #1e7d32;
+  font-weight: bold;
+  text-align: center;
+  margin: 10px 0 0;
+}
+
+.copyStatus:empty {
+  display: none;
 }
 
 .chipHeader {
-  font-weight: bold;
-  margin-bottom: 12px;
-  text-align: center;
-}
-
-.chipHeader span:first-child {
-  text-align: left;
+  display: none;
 }
 
 .chipRow {
-  margin-bottom: 10px;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px 12px;
+  align-items: center;
+  padding: 14px 0;
+  border-bottom: 1px solid #eee;
+}
+
+.chipRow:last-of-type {
+  border-bottom: none;
+}
+
+.chipPlayerName {
+  grid-column: 1 / -1;
+  font-size: 18px;
+  overflow-wrap: anywhere;
+}
+
+.stepperLabel {
+  display: block;
+  font-size: 13px;
+  font-weight: bold;
+  color: #777;
+  text-align: center;
+  margin-bottom: 6px;
+  letter-spacing: 0.05em;
+}
+
+.stepperControls {
+  display: grid;
+  grid-template-columns: 44px 1fr 44px;
+  gap: 6px;
+  align-items: stretch;
+}
+
+.stepButton {
+  width: 44px;
+  min-height: 48px;
+  margin: 0;
+  padding: 0;
+  border-radius: 9px;
+  background: #eee;
+  color: #222;
+  font-size: 22px;
+  line-height: 1;
 }
 
 .chipRow input {
   margin: 0;
+  padding: 10px 4px;
   text-align: center;
+  min-width: 0;
+  -moz-appearance: textfield;
+  appearance: textfield;
+}
+
+.chipRow input::-webkit-outer-spin-button,
+.chipRow input::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
 }
 
 .resultRow {
   display: flex;
   justify-content: space-between;
+  gap: 12px;
   padding: 13px 0;
   border-bottom: 1px solid #eee;
   font-size: 18px;
@@ -143,20 +217,56 @@ button {
 
 .plus {
   font-weight: bold;
+  color: #1e7d32;
+  white-space: nowrap;
 }
 
 .minus {
   font-weight: bold;
+  color: #c0392b;
+  white-space: nowrap;
 }
 
 .payment {
   padding: 12px 0;
   border-bottom: 1px solid #eee;
   font-size: 17px;
+  overflow-wrap: anywhere;
+}
+
+.payment:last-child {
+  border-bottom: none;
 }
 
 .empty {
   color: #777;
   text-align: center;
   padding: 10px;
+}
+
+@media (min-width: 520px) {
+  .chipHeader {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 12px;
+    font-weight: bold;
+    margin-bottom: 4px;
+    text-align: center;
+  }
+
+  .chipHeader span:first-child {
+    text-align: left;
+  }
+
+  .chipRow {
+    grid-template-columns: 1fr 1fr 1fr;
+  }
+
+  .chipPlayerName {
+    grid-column: auto;
+  }
+
+  .stepperLabel {
+    display: none;
+  }
 }
