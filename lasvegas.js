@@ -427,6 +427,7 @@ lvPlayerIds = lvResolvePlayerIds(savedIds, savedNames);
 lvSyncPlayerNamesFromRoster();
 lvEnsureHoles();
 lvCurrentHole = Math.min(Math.max(0, lvCurrentHole), lvHoles.length - 1);
+lvViewHole = lvCurrentHole;
 }
 function lvSyncRosterNames() {
 // 共有名簿の変更（名前・追加・削除）をラスベガス側へ反映
@@ -749,54 +750,121 @@ lvHandleSwapTap(holeIndex, player);
 });
 }
 
+let lvViewHole = 0;
+let lvSelectedScorePlayer = 0;
+
+function lvNextScorePlayer(playerIndex) {
+return Math.min(3, playerIndex + 1);
+}
+function lvApplyKeypadScore(holeIndex, playerIndex, value) {
+if (!Number.isInteger(value) || value < 1 || value > 9) return null;
+lvHoles[holeIndex].scores[playerIndex] = value;
+return lvNextScorePlayer(playerIndex);
+}
+function lvSelectHole(holeIndex) {
+lvViewHole = Math.min(Math.max(0, holeIndex), lvHoles.length - 1);
+lvCurrentHole = lvViewHole;
+const firstEmpty = lvHoles[lvViewHole].scores.findIndex((s) => s == null);
+lvSelectedScorePlayer = firstEmpty >= 0 ? firstEmpty : 0;
+lvSaveState();
+lvRenderHolesAndSummary();
+const cur = document.getElementById("lvCurrentHole");
+if (cur) cur.value = String(lvCurrentHole);
+}
+function lvSelectScorePlayer(playerIndex) {
+lvSelectedScorePlayer = playerIndex;
+lvRenderHolesAndSummary();
+}
+function lvKeypadInput(value) {
+const next = lvApplyKeypadScore(lvViewHole, lvSelectedScorePlayer, value);
+if (next == null) return;
+lvSelectedScorePlayer = next;
+lvShowMessages([], []);
+lvSaveState();
+lvRenderHolesAndSummary();
+}
+function lvKeypadClear() {
+lvHoles[lvViewHole].scores[lvSelectedScorePlayer] = null;
+lvSaveState();
+lvRenderHolesAndSummary();
+}
+
 function lvRenderHolesAndSummary() {
 lvEnsureHoles();
+lvViewHole = Math.min(Math.max(0, lvViewHole), lvHoles.length - 1);
 const firstTeams = lvPairingFromPartner(lvFirstPartner);
 const { details, totals} = lvCompute(lvHoles, firstTeams);
 const container = document.getElementById("lvHoles");
-container.innerHTML = details.map((d, i) => {
+const i = lvViewHole;
+const d = details[i];
 const hole = lvHoles[i];
-const orderText = d.order
-? "打順: " + d.order.map((p, idx) => `${idx + 1}番手 ${lvPlayers[p]}`).join(" / ")
-: "打順: 前ホール未入力のため未定";
-const scoreRows = lvPlayers.map((name, p) => {
-const raw = hole.scores[p];
-const cappedText = raw == null? "": (d.capped[p]!== raw? `カット後 ${d.capped[p]}`: `カット後 ${d.capped[p]}`);
-return `<div class="lvScoreRow">
-<span class="lvScoreName">${lvEsc(name)}</span>
-<div class="stepperControls lvScoreStepper">
-<button type="button" class="stepButton" aria-label="${lvEsc(name)}のスコアを減らす" onclick="lvChangeScore(${i},${p},-1)">−</button>
-<input type="number" class="selectOnFocus" inputmode="numeric" min="1" max="9" step="1"
-value="${raw == null? "": raw}" placeholder="打数" aria-label="${lvEsc(name)} ${i + 1}ホール目の実スコア（最大9）"
-onchange="lvSetScore(${i},${p},this.value)">
-<button type="button" class="stepButton" aria-label="${lvEsc(name)}のスコアを増やす" onclick="lvChangeScore(${i},${p},1)">＋</button>
-</div>
-<span class="lvCapped">${cappedText}</span>
-</div>`;
+const holeChips = details.map((hd, hi) => {
+const done = hd.complete && hd.teams;
+return `<button type="button" class="lvHoleChip${hi === i ? " lvHoleChipActive" : ""}"
+aria-pressed="${hi === i ? "true" : "false"}" onclick="lvSelectHole(${hi})">${hi + 1}H${done ? `<span class="lvHoleChipPts">${lvFmt(hd.finalPoints)}pt</span>` : ""}</button>`;
 }).join("");
+const teamOf = (p) => {
+if (!d.teams) return "";
+return d.teams[0].includes(p) ? "チームA" : "チームB";
+};
+const scoreCells = lvPlayers.map((name, p) => {
+const raw = hole.scores[p];
+const cappedNote = raw != null && d.capped[p] !== raw ? `カット後 ${d.capped[p]}` : "";
+const pos = d.order ? d.order.indexOf(p) + 1 : null;
+return `<button type="button" class="lvScoreCell${p === lvSelectedScorePlayer ? " lvScoreCellSelected" : ""}"
+aria-pressed="${p === lvSelectedScorePlayer ? "true" : "false"}"
+aria-label="${lvEsc(name)}のスコア${raw == null ? "未入力" : raw}。タップして選択"
+onclick="lvSelectScorePlayer(${p})">
+<span class="lvScoreCellTeam">${teamOf(p)}${pos ? ` ・ ${pos}番手` : ""}</span>
+<span class="lvScoreCellName">${lvEsc(name)}</span>
+<span class="lvScoreCellValue">${raw == null ? "−" : raw}</span>
+${cappedNote ? `<span class="lvCapped">${cappedNote}</span>` : ""}
+</button>`;
+}).join("");
+const keypad = [1,2,3,4,5,6,7,8,9].map((n) =>
+`<button type="button" class="lvKeyButton" aria-label="${n}打" onclick="lvKeypadInput(${n})">${n}</button>`).join("") +
+`<button type="button" class="lvKeyButton lvKeyClear" onclick="lvKeypadClear()">消す</button>`;
 const manualTeam = d.settings.teamMode === "manual" && i > 0
 ? `<div class="settingField"><label>このホールの組分け</label>
 <select class="lvSelect" onchange="lvSetManualPartner(${i},this.value)">${lvPairingOptions(hole.manualPartner || 1)}</select></div>`
 : "";
-return `<div class="card lvHole">
-<h3>${i + 1}ホール目${i === 8 && lvHoles.length === 18? "（前半最終）": ""}${i === lvHoles.length - 1? "（最終）": ""}</h3>
-<p class="lvOrder">${lvEsc(orderText)}</p>
+const halfLabel = lvHoles.length === 18 ? (i < 9 ? "前半" : "後半") : "";
+container.innerHTML = `
+<div class="lvHoleChips" role="group" aria-label="ホール選択">${holeChips}</div>
+<div class="card lvHole lvCurrentHoleCard">
+<div class="lvCurrentHoleHead">
+<span class="lvHalfLabel">${halfLabel}</span>
+<span class="lvCurrentHoleNo">${i + 1}H</span>
+<span class="lvCurrentHolePts">${d.complete && d.teams ? lvFmt(d.finalPoints) + "pt" : ""}</span>
+</div>
 ${lvTeamChipsHtml(d, i)}
+<div class="lvScoreGrid">${scoreCells}</div>
+<p class="lvKeypadHint">${lvEsc(lvPlayers[lvSelectedScorePlayer])} のスコアを入力（最大9）</p>
+<div class="lvKeypad">${keypad}</div>
+<div class="lvHoleNav">
+<button type="button" class="secondary" ${i === 0 ? "disabled" : ""} onclick="lvSelectHole(${i - 1})">← 前のホール</button>
+<button type="button" class="primary" ${i === lvHoles.length - 1 ? "disabled" : ""} onclick="lvSelectHole(${i + 1})">次のホール →</button>
+</div>
+<details class="lvDetailFold">
+<summary>計算根拠・このホールの設定</summary>
 ${manualTeam}
-${scoreRows}
 <div class="settingField"><label>このホールの手動倍率（1で無効）</label>
 <input type="number" class="lvInput selectOnFocus" inputmode="decimal" min="0" step="0.5"
 value="${hole.manualMultiplier}" onchange="lvSetManualMultiplier(${i},this.value)"></div>
 <pre class="lvDetail">${lvEsc(lvDetailText(d))}</pre>
 <p class="lvCumulative">累計: ${d.cumulativePoints.map((p, idx) => `${lvPlayers[idx]} ${lvFmt(p)}pt`).join(" / ")}</p>
+</details>
 </div>`;
-}).join("");
+const activeChip = container.querySelector(".lvHoleChipActive");
+if (activeChip && activeChip.scrollIntoView) {
+activeChip.scrollIntoView({ block: "nearest", inline: "center" });
+}
 lvAttachSelectOnFocus(container);
 lvAttachSwapHandlers(container);
 
 const summary = document.getElementById("lvSummary");
 const row = (label, points, yen) =>
-`<div class="resultRow"><span>${label}</span><span>${points.map((p, i) => `${lvEsc(lvPlayers[i])} ${lvFmt(p)}pt（${lvFmt(yen[i])}円）`).join("<br>")}</span></div>`;
+`<div class="resultRow"><span>${label}</span><span>${points.map((p, idx) => `${lvEsc(lvPlayers[idx])} ${lvFmt(p)}pt（${lvFmt(yen[idx])}円）`).join("<br>")}</span></div>`;
 const payments = totals.payments.length
 ? totals.payments.map((pay) =>
 `<div class="payment">${lvEsc(lvPlayers[pay.from])} → ${lvEsc(lvPlayers[pay.to])}　<strong>${pay.amount.toLocaleString("ja-JP")}円</strong></div>`).join("")
@@ -808,10 +876,10 @@ row("合計", totals.totalPoints, totals.totalYen) +
 `<h3>支払い（最小化）</h3>${payments}`;
 
 const lines = ["⛳ ラスベガス清算結果", ""];
-details.forEach((d) => { lines.push(``, lvDetailText(d), "");});
-lines.push("前半: " + totals.frontPoints.map((p, i) => `${lvPlayers[i]} ${lvFmt(p)}pt`).join(" / "));
-if (lvHoles.length === 18) lines.push("後半: " + totals.backPoints.map((p, i) => `${lvPlayers[i]} ${lvFmt(p)}pt`).join(" / "));
-lines.push("合計: " + totals.totalPoints.map((p, i) => `${lvPlayers[i]} ${lvFmt(p)}pt（${lvFmt(totals.totalYen[i])}円）`).join(" / "), "", "支払い:");
+details.forEach((hd) => { lines.push(``, lvDetailText(hd), "");});
+lines.push("前半: " + totals.frontPoints.map((p, idx) => `${lvPlayers[idx]} ${lvFmt(p)}pt`).join(" / "));
+if (lvHoles.length === 18) lines.push("後半: " + totals.backPoints.map((p, idx) => `${lvPlayers[idx]} ${lvFmt(p)}pt`).join(" / "));
+lines.push("合計: " + totals.totalPoints.map((p, idx) => `${lvPlayers[idx]} ${lvFmt(p)}pt（${lvFmt(totals.totalYen[idx])}円）`).join(" / "), "", "支払い:");
 if (totals.payments.length === 0) lines.push("支払いはありません");
 totals.payments.forEach((pay) => lines.push(`${lvPlayers[pay.from]} → ${lvPlayers[pay.to]}　${pay.amount.toLocaleString("ja-JP")}円`));
 lvLastResultText = lines.join("\n");
@@ -934,6 +1002,8 @@ lvSwapSelection = null;
 lvHoles = [];
 lvEnsureHoles();
 lvCurrentHole = 0;
+lvViewHole = 0;
+lvSelectedScorePlayer = 0;
 lvSaveState();
 lvRenderAll();
 }

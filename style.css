@@ -386,3 +386,178 @@ button:active {
   .modeTab { font-size: 13px; }
   .lvPlayerSelectRow { grid-template-columns: 48px 1fr; }
 }
+
+/* ===== GDOスコア風デザイン（白基調・青・水色・緑） ===== */
+:root {
+  --gdo-blue: #0068b7;
+  --gdo-blue-dark: #00508c;
+  --gdo-sky: #7ec8e8;
+  --gdo-sky-light: #e3f2fa;
+  --gdo-green: #5aa64b;
+  --gdo-green-light: #eef6e9;
+  --gdo-ink: #1a1a1a;
+  --gdo-gray: #5f6b73;
+  --gdo-line: #d9e2e8;
+  --gdo-orange: #f39800;
+}
+body { background: #f2f6f8; color: var(--gdo-ink); }
+.app { padding: 0 14px 110px; }
+header {
+  margin: 0 -14px 18px; padding: 22px 16px 18px; text-align: center;
+  background: linear-gradient(180deg, #0a7cc4 0%, var(--gdo-blue) 55%, #2e9e5b 130%);
+  color: #fff;
+}
+header h1 { font-size: 28px; letter-spacing: 0.12em; font-weight: 800; }
+header p { color: rgba(255,255,255,0.9); font-weight: bold; margin: 4px 0 0; }
+h2 { font-size: 20px; margin: 22px 0 10px; color: var(--gdo-ink); }
+h3 { color: var(--gdo-blue-dark); }
+.card {
+  border: 1px solid var(--gdo-line); border-radius: 12px;
+  padding: 16px; box-shadow: 0 1px 4px rgba(0,80,140,0.06);
+}
+.primary { background: var(--gdo-blue); color: #fff; border-radius: 10px; min-height: 56px; font-size: 18px; }
+.primary:active { background: var(--gdo-blue-dark); }
+.secondary { background: #fff; border: 2px solid var(--gdo-blue); color: var(--gdo-blue); border-radius: 10px; min-height: 52px; }
+button:disabled { opacity: 0.35; }
+input, .lvSelect, .lvInput {
+  border: 2px solid var(--gdo-line); border-radius: 8px; background: #fff;
+}
+input:focus, .lvSelect:focus, .lvInput:focus {
+  outline: 3px solid rgba(0,104,183,0.35); border-color: var(--gdo-blue);
+}
+.lvNote, .lvOrder { color: var(--gdo-gray); }
+.plus { color: #2e7d32; }
+.minus { color: #c62828; }
+.resultRow { font-size: 19px; }
+.resultRow .plus, .resultRow .minus { font-size: 22px; }
+
+/* 下部固定タブバー */
+.modeTabs {
+  position: fixed; left: 0; right: 0; bottom: 0; z-index: 50;
+  display: grid; grid-template-columns: 1fr 1fr 1fr 1fr; gap: 0;
+  margin: 0; padding: 8px 10px calc(8px + env(safe-area-inset-bottom));
+  background: rgba(255,255,255,0.97); border-top: 1px solid var(--gdo-line);
+  box-shadow: 0 -2px 10px rgba(0,60,100,0.10);
+}
+.modeTab {
+  margin: 0; min-height: 58px; padding: 8px 2px;
+  background: transparent; border: none; border-radius: 10px;
+  color: var(--gdo-gray); font-size: 15px; font-weight: bold;
+}
+.modeTab.activeTab { background: var(--gdo-blue); color: #fff; border: none; }
+
+/* 折りたたみ設定 */
+.foldCard {
+  background: #fff; border: 1px solid var(--gdo-line); border-radius: 12px;
+  margin: 18px 0; overflow: hidden;
+}
+.foldCard > summary {
+  padding: 18px 16px; font-size: 17px; font-weight: bold; color: var(--gdo-blue-dark);
+  cursor: pointer; list-style: none; min-height: 56px;
+  display: flex; align-items: center; justify-content: space-between;
+}
+.foldCard > summary::-webkit-details-marker { display: none; }
+.foldCard > summary::after { content: "＋"; font-size: 22px; color: var(--gdo-blue); }
+.foldCard[open] > summary::after { content: "−"; }
+.foldBody { padding: 0 12px 12px; }
+.foldBody .card { box-shadow: none; }
+
+/* チップ清算: 大きな数字とボタン */
+.chipRow { padding: 16px 0; border-bottom: 1px solid var(--gdo-line); }
+.chipPlayerName { font-size: 19px; }
+.stepperLabel { color: var(--gdo-blue-dark); font-size: 14px; }
+.stepperControls { grid-template-columns: 56px 1fr 56px; gap: 6px; }
+.stepButton {
+  width: 56px; min-height: 56px; border-radius: 10px;
+  background: var(--gdo-green); color: #fff; font-size: 28px; font-weight: bold;
+}
+.settingStepper { grid-template-columns: 56px 1fr 56px; }
+.settingStepper .stepButton { min-height: 56px; }
+.settingStepper input, .chipRow input {
+  font-size: 28px; font-weight: 800; text-align: center; min-height: 56px;
+  color: var(--gdo-blue-dark);
+}
+.player input { font-size: 19px; min-height: 56px; }
+.remove, .moveButton { min-height: 56px; background: var(--gdo-sky-light); color: var(--gdo-blue-dark); }
+.rosterChip { background: var(--gdo-sky-light); border-color: var(--gdo-sky); color: var(--gdo-blue-dark); font-size: 17px; padding: 10px 16px; }
+.lvSelectedBadge { background: var(--gdo-green-light); color: #2e7d32; border-color: #a9d69b; }
+
+/* ラスベガス: ホール選択チップ */
+.lvHoleChips {
+  display: flex; gap: 8px; overflow-x: auto; padding: 4px 2px 12px;
+  -webkit-overflow-scrolling: touch; scrollbar-width: none;
+}
+.lvHoleChips::-webkit-scrollbar { display: none; }
+.lvHoleChip {
+  flex: 0 0 auto; width: auto; min-width: 72px; min-height: 56px;
+  margin: 0; padding: 8px 10px; border-radius: 10px;
+  background: #fff; border: 2px solid var(--gdo-blue); color: var(--gdo-blue);
+  font-size: 19px; font-weight: 800; line-height: 1.15;
+}
+.lvHoleChipPts { display: block; font-size: 12px; font-weight: bold; color: var(--gdo-green); }
+.lvHoleChipActive { background: var(--gdo-blue); color: #fff; }
+.lvHoleChipActive .lvHoleChipPts { color: #d8f3c9; }
+
+/* ラスベガス: 現在ホールとスコアセル */
+.lvCurrentHoleCard { padding: 16px 14px; }
+.lvCurrentHoleHead {
+  display: flex; align-items: baseline; justify-content: center; gap: 14px;
+  padding-bottom: 10px; border-bottom: 2px solid var(--gdo-line);
+}
+.lvHalfLabel { font-size: 17px; font-weight: bold; color: var(--gdo-gray); min-width: 44px; text-align: right; }
+.lvCurrentHoleNo { font-size: 40px; font-weight: 800; color: var(--gdo-ink); line-height: 1; }
+.lvCurrentHolePts { font-size: 20px; font-weight: 800; color: var(--gdo-green); min-width: 64px; }
+.lvTeamChips { margin: 14px 0 6px; }
+.lvTeamLabel { color: var(--gdo-blue-dark); font-size: 15px; }
+.lvNameChip {
+  background: var(--gdo-sky-light); border: 2px solid var(--gdo-sky);
+  color: var(--gdo-blue-dark); font-size: 17px; min-height: 52px; padding: 10px 16px;
+}
+.lvNameChipSelected { background: var(--gdo-blue); border-color: var(--gdo-blue); color: #fff; }
+.lvScoreGrid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 14px 0 6px; }
+.lvScoreCell {
+  margin: 0; padding: 12px 8px 10px; min-height: 118px;
+  background: #fff; border: 2px solid var(--gdo-line); border-radius: 12px;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+  color: var(--gdo-ink);
+}
+.lvScoreCellSelected {
+  border: 3px solid var(--gdo-orange);
+  box-shadow: 0 0 0 3px rgba(243,152,0,0.25);
+  background: #fffaf0;
+}
+.lvScoreCellTeam { font-size: 13px; font-weight: bold; color: var(--gdo-gray); }
+.lvScoreCellName { font-size: 18px; font-weight: bold; overflow-wrap: anywhere; text-align: center; }
+.lvScoreCellValue { font-size: 52px; font-weight: 800; line-height: 1.05; color: #0090d8; }
+.lvScoreCell .lvCapped { font-size: 13px; color: var(--gdo-gray); }
+.lvKeypadHint { text-align: center; font-weight: bold; color: var(--gdo-blue-dark); margin: 10px 0 8px; font-size: 16px; }
+
+/* ラスベガス: 大きな数字キーパッド */
+.lvKeypad { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; }
+.lvKeyButton {
+  margin: 0; min-height: 68px; padding: 0; border-radius: 10px;
+  background: var(--gdo-sky); color: #fff;
+  font-size: 34px; font-weight: 800; line-height: 1;
+  box-shadow: inset 0 -3px 0 rgba(0,80,140,0.18);
+}
+.lvKeyButton:active { background: var(--gdo-blue); opacity: 1; }
+.lvKeyClear { background: #546e7a; font-size: 20px; }
+.lvHoleNav { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 14px; }
+.lvHoleNav button { margin: 0; }
+.lvDetailFold { margin-top: 16px; border-top: 1px solid var(--gdo-line); }
+.lvDetailFold > summary {
+  padding: 16px 4px; font-weight: bold; color: var(--gdo-blue-dark);
+  cursor: pointer; list-style: none; min-height: 52px;
+  display: flex; align-items: center; justify-content: space-between; font-size: 16px;
+}
+.lvDetailFold > summary::-webkit-details-marker { display: none; }
+.lvDetailFold > summary::after { content: "＋"; font-size: 20px; color: var(--gdo-blue); }
+.lvDetailFold[open] > summary::after { content: "−"; }
+.lvDetail { background: #f4f9fc; font-size: 16px; }
+.lvCumulative { font-size: 16px; }
+.finalRow { font-size: 16px; padding: 14px 0; }
+@media (max-width: 420px) {
+  .lvScoreCellValue { font-size: 46px; }
+  .lvKeyButton { min-height: 62px; font-size: 30px; }
+  .modeTab { font-size: 14px; }
+}

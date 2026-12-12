@@ -12,8 +12,8 @@
   <div class="app">
 
     <header>
-      <h1>⛳ GOLF CHIP</h1>
-      <p>チップ清算・ラスベガス清算アプリ</p>
+      <h1>GOLF CHIP</h1>
+      <p>チップ清算・ラスベガス</p>
     </header>
 
     <div class="modeTabs" role="tablist" aria-label="モード切替">
@@ -48,7 +48,7 @@
     <!-- 設定 -->
     <section id="setupScreen" class="screen">
 
-      <h2>ゲーム設定</h2>
+      <h2>チップ清算</h2>
 
       <div class="card">
 
@@ -164,7 +164,18 @@
     </div><!-- /chipMode -->
 
     <div id="lvMode" class="hidden">
-      <h2>ラスベガス設定</h2>
+      <h2>ラスベガス</h2>
+      <div id="lvHoles"></div>
+
+      <h2>集計と精算</h2>
+      <div class="card">
+        <div id="lvSummary"></div>
+      </div>
+      <button type="button" class="secondary" onclick="lvCopyResult()">📋 結果をテキストでコピー</button>
+      <p id="lvCopyStatus" class="copyStatus" aria-live="polite"></p>
+      <details class="foldCard">
+        <summary>出場者・ルール・プリセット設定</summary>
+        <div class="foldBody">
       <div class="card">
         <h3>プレイヤー（参加者タブの名簿から4人選択）</h3>
         <p class="lvNote">名前の登録・変更は「参加者」タブで行ってください。ここでは出場する4人を選びます。</p>
@@ -215,15 +226,9 @@
         <button type="button" class="secondary" onclick="lvResetRound()">スコアをリセットして新しいラウンド</button>
       </div>
 
-      <h2>ホール入力と計算根拠</h2>
-      <div id="lvHoles"></div>
+        </div>
+      </details>
 
-      <h2>集計と精算</h2>
-      <div class="card">
-        <div id="lvSummary"></div>
-      </div>
-      <button type="button" class="secondary" onclick="lvCopyResult()">📋 結果をテキストでコピー</button>
-      <p id="lvCopyStatus" class="copyStatus" aria-live="polite"></p>
     </div><!-- /lvMode -->
 
     <div id="finalMode" class="hidden">
